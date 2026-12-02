@@ -34,10 +34,10 @@ export function StatsBand({ stats }: { stats: Stat[] }) {
   return (
     <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[16px] bg-[#2f3d30] sm:grid-cols-4">
       {stats.map((s) => (
-        <div key={s.label} className="bg-ink px-5 py-4">
-          <div className="text-[12px] font-medium uppercase tracking-[0.12em] text-sky">{s.label}</div>
-          <div className="mt-1 flex items-baseline gap-1.5 text-cream">
-            <span className="text-[28px] font-semibold leading-tight tabular-nums">{s.value}</span>
+        <div key={s.label} className="bg-ink px-4 py-3 sm:px-5">
+          <div className="text-[11px] font-medium uppercase leading-tight tracking-[0.12em] text-sky">{s.label}</div>
+          <div className="mt-0.5 flex items-baseline gap-1.5 text-cream">
+            <span className="text-[24px] font-semibold leading-tight tabular-nums">{s.value}</span>
             {s.suffix && <span className="text-sm text-cream/70">{s.suffix}</span>}
           </div>
           {s.hint && <div className="text-xs text-cream/60">{s.hint}</div>}
@@ -51,10 +51,41 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: React
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[28px] font-semibold leading-tight tracking-tight">{title}</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{title}</h1>
         {sub && <p className="mt-0.5 text-sm text-muted">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function Segmented({
+  items,
+  active,
+}: {
+  items: { key: string; label: string; count?: number; href: string }[];
+  active: string;
+}) {
+  return (
+    <div className="inline-flex rounded-full border border-line bg-white p-1" role="tablist">
+      {items.map((t) => {
+        const on = t.key === active;
+        return (
+          <Link
+            key={t.key}
+            href={t.href}
+            scroll={false}
+            role="tab"
+            aria-selected={on}
+            className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+              on ? "bg-ink font-medium text-cream" : "text-muted hover:text-ink"
+            }`}
+          >
+            {t.label}
+            {t.count != null && <span className={`text-xs tabular-nums ${on ? "text-sky" : "text-muted/80"}`}>{t.count}</span>}
+          </Link>
+        );
+      })}
     </div>
   );
 }

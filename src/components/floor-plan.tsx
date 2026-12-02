@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { createContext, useContext, useState } from "react";
 import type { TaskStatus } from "@/db/schema";
 import { layoutRooms, PLAN_H, PLAN_W } from "@/lib/floorplan";
 import { DOT_HEX } from "./ui";
@@ -37,27 +38,47 @@ export function GeneratedPlan({ rooms }: { rooms: string[] }) {
   );
 }
 
+const HoverCtx = createContext<{ hovered: string | null; setHovered: (id: string | null) => void }>({
+  hovered: null,
+  setHovered: () => {},
+});
+
+/** Links rows in a list to their dot on the plan: hovering one highlights the other. */
+export function PlanHoverProvider({ children }: { children: React.ReactNode }) {
+  const [hovered, setHovered] = useState<string | null>(null);
+  return <HoverCtx.Provider value={{ hovered, setHovered }}>{children}</HoverCtx.Provider>;
+}
+
+export function HoverTarget({ id, children, className }: { id: string; children: React.ReactNode; className?: string }) {
+  const { setHovered } = useContext(HoverCtx);
+  return (
+    <div className={className} onMouseEnter={() => setHovered(id)} onMouseLeave={() => setHovered(null)}>
+      {children}
+    </div>
+  );
+}
+
 export function FloorPlan({
   rooms,
   floorPlanUrl,
   dots = [],
   items = [],
-  onItemClick,
-  activeItemId,
+  hrefFor,
+  selectedId,
   pick,
   onPick,
-  linkDots = true,
 }: {
   rooms: string[];
   floorPlanUrl: string | null;
   dots?: PlanDot[];
   items?: PlanItem[];
-  onItemClick?: (id: string) => void;
-  activeItemId?: string | null;
+  /** Where a dot or equipment icon goes when clicked (e.g. "?task=…"). No href = not clickable. */
+  hrefFor?: (kind: "task" | "item", id: string) => string;
+  selectedId?: string | null;
   pick?: { x: number; y: number } | null;
   onPick?: (x: number, y: number) => void;
-  linkDots?: boolean;
 }) {
+  const { hovered, setHovered } = useContext(HoverCtx);
   return (
     <div
       className={`relative overflow-hidden rounded-xl border border-line bg-[#FAF8F5] ${onPick ? "cursor-crosshair" : ""}`}
@@ -77,43 +98,63 @@ export function FloorPlan({
         <GeneratedPlan rooms={rooms} />
       )}
 
-      {items.map((it) => (
-        <button
-          key={it.id}
-          type="button"
-          title={it.name}
-          onClick={(e) => {
-            e.stopPropagation();
-            onItemClick?.(it.id);
-          }}
-          className={`absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg border bg-white text-ink shadow-sm transition hover:scale-110 sm:size-8 ${
-            activeItemId === it.id ? "border-ink ring-2 ring-ink/20" : "border-[#CFC7BB]"
-          }`}
-          style={{ left: `${it.x}%`, top: `${it.y}%` }}
-          aria-label={it.name}
-        >
-          <EquipmentIcon type={it.type} className="size-4" />
-          {it.flag && (
-            <span
-              className={`absolute -right-1 -top-1 size-2.5 rounded-full ring-2 ring-white ${
-                it.flag === "overdue" ? "bg-[#C2410C]" : "bg-open-dot"
-              }`}
-            />
-          )}
-        </button>
-      ))}
+      {items.map((it) => {
+        const on = selectedId === it.id || hovered === it.id;
+        const cls = `absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg border bg-white text-ink shadow-sm transition sm:size-8 ${
+          on ? "z-10 scale-110 border-ink ring-4 ring-ink/15" : "border-[#CFC7BB] hover:scale-110"
+        }`;
+        const inner = (
+          <>
+            <EquipmentIcon type={it.type} className="size-4" />
+            {it.flag && (
+              <span className={`absolute -right-1 -top-1 size-2.5 rounded-full ring-2 ring-white ${it.flag === "overdue" ? "bg-[#C2410C]" : "bg-open-dot"}`} />
+            )}
+          </>
+        );
+        const style = { left: `${it.x}%`, top: `${it.y}%` };
+        return hrefFor ? (
+          <Link
+            key={it.id}
+            href={hrefFor("item", it.id)}
+            scroll={false}
+            title={it.name}
+            aria-label={it.name}
+            className={cls}
+            style={style}
+            onMouseEnter={() => setHovered(it.id)}
+            onMouseLeave={() => setHovered(null)}
+          >
+            {inner}
+          </Link>
+        ) : (
+          <span key={it.id} title={it.name} className={cls} style={style}>
+            {inner}
+          </span>
+        );
+      })}
 
       {dots.map((d) => {
+        const on = selectedId === d.id || hovered === d.id;
         const dot = (
           <span
-            className="block size-3.5 rounded-full shadow ring-2 ring-white transition hover:scale-125 sm:size-4"
-            style={{ background: DOT_HEX[d.status] }}
+            className={`block rounded-full shadow ring-2 ring-white transition-all ${on ? "size-5 ring-4" : "size-3.5 hover:scale-125 sm:size-4"}`}
+            style={{ background: DOT_HEX[d.status], boxShadow: on ? `0 0 0 7px ${DOT_HEX[d.status]}33` : undefined }}
           />
         );
-        const cls = "absolute -translate-x-1/2 -translate-y-1/2 p-1";
+        const cls = `absolute -translate-x-1/2 -translate-y-1/2 p-1 ${on ? "z-20" : ""}`;
         const style = { left: `${d.x}%`, top: `${d.y}%` };
-        return linkDots ? (
-          <Link key={d.id} href={`/tasks/${d.id}`} title={`${d.title} · ${d.room}`} className={cls} style={style} onClick={(e) => e.stopPropagation()}>
+        return hrefFor ? (
+          <Link
+            key={d.id}
+            href={hrefFor("task", d.id)}
+            scroll={false}
+            title={`${d.title} · ${d.room}`}
+            className={cls}
+            style={style}
+            onClick={(e) => e.stopPropagation()}
+            onMouseEnter={() => setHovered(d.id)}
+            onMouseLeave={() => setHovered(null)}
+          >
             {dot}
           </Link>
         ) : (
@@ -124,10 +165,7 @@ export function FloorPlan({
       })}
 
       {pick && (
-        <span
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full"
-          style={{ left: `${pick.x}%`, top: `${pick.y}%` }}
-        >
+        <span className="pointer-events-none absolute -translate-x-1/2 -translate-y-full" style={{ left: `${pick.x}%`, top: `${pick.y}%` }}>
           <svg viewBox="0 0 24 32" className="h-8 w-6 drop-shadow">
             <path d="M12 0C5.4 0 0 5.2 0 11.7 0 20.5 12 32 12 32s12-11.5 12-20.3C24 5.2 18.6 0 12 0z" fill="#E7A62D" />
             <circle cx="12" cy="11.5" r="4.5" fill="#fff" />

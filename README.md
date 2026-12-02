@@ -18,15 +18,22 @@ Open http://localhost:3000. With no `DATABASE_URL`, the app uses an embedded Pos
 in `./.data`, creates the tables and loads sample properties, contractors, equipment and tasks.
 There is no login in this mode; you're "Dev user". Delete `./.data` to start over.
 
-## Pages
+## How it works
+
+The app keeps you in one place. Selecting a task, a piece of equipment or a contractor opens it
+in a **side panel** next to the list or floor plan (a sheet on phones) instead of a new page. The
+panel's state is in the URL (`?task=…`, `?item=…`, `?c=…`), so Back closes it and links can be shared.
 
 | Page | What's there |
 | --- | --- |
-| **Tasks** (`/`) | Stats band, Open / Scheduled / Done tabs, task table, **Log issue** modal (property, room, title, details, photos, optional tap-on-plan location) |
-| **Properties** | Stats band (incl. spend this year), All / With open tasks filter, property list, **Add property** modal (rooms as chips, floor plan upload, access notes) |
-| **Property detail** | Floor plan with task dots and equipment icons, equipment card (service due soon / overdue, repair history, Schedule service, Log issue for this item), Issues by room, 12-month chart, task tabs |
-| **Task detail** | Status switch, logged by, contractor (Call / Email / Change → picker modal filtered by trade), scheduled for, completed date, cost, photos and quote / invoice PDFs, notes |
-| **Contractors** | Category chips, contractor table, **Add contractor** modal |
+| **Sidebar** (bottom tabs on phones) | Log issue, Search, Tasks / Properties / Contractors, and every property with its open count |
+| **Tasks** (`/`) | Stats band, Open / Scheduled / Done, task list. A task opens in the panel: status, contractor (Call / Email / Change), scheduled for, completed, cost, trade, photos and PDFs, notes |
+| **Properties** | Stats band (incl. spend this year), All / With open tasks, property list, **Add property** |
+| **Property** | Floor plan with task dots and equipment icons. Clicking one opens it in the panel beside the plan. Hovering a task in the list highlights its dot. Issues by room and 12-month chart below |
+| **Contractors** | Category chips, contractor list. A contractor opens in the panel with their active and recent jobs |
+
+Shortcuts: **N** logs an issue, **⌘K / Ctrl+K** searches tasks, properties and contractors,
+**Esc** closes the panel.
 
 ## Rules
 

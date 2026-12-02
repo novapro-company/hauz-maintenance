@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createTask, type ActionResult } from "@/app/actions/tasks";
 import type { PropertyOption } from "@/lib/queries";
 import { OUTSIDE, WHOLE_PROPERTY } from "@/lib/floorplan";
@@ -10,33 +10,47 @@ import { PlusIcon } from "./icons";
 
 export type LogIssueDefaults = { propertyId?: string; room?: string; equipmentId?: string; title?: string };
 
+const EVENT = "hauz:log-issue";
+
+/** Opens the app-wide Log issue modal (rendered once by LogIssueHost in the app shell). */
+export function openLogIssue(defaults?: LogIssueDefaults) {
+  window.dispatchEvent(new CustomEvent<LogIssueDefaults | undefined>(EVENT, { detail: defaults }));
+}
+
 export function LogIssueButton({
-  properties,
   defaults,
   label = "Log issue",
   className = "btn",
+  showIcon = true,
 }: {
-  properties: PropertyOption[];
   defaults?: LogIssueDefaults;
   label?: string;
   className?: string;
+  showIcon?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const [n, setN] = useState(0);
   return (
-    <>
-      <button
-        type="button"
-        className={className}
-        onClick={() => {
-          setN((x) => x + 1);
-          setOpen(true);
-        }}
-      >
-        <PlusIcon /> {label}
-      </button>
-      <LogIssueModal key={n} open={open} onClose={() => setOpen(false)} properties={properties} defaults={defaults} />
-    </>
+    <button type="button" className={className} onClick={() => openLogIssue(defaults)}>
+      {showIcon && <PlusIcon />} {label}
+    </button>
+  );
+}
+
+export function LogIssueHost({ properties }: { properties: PropertyOption[] }) {
+  const [state, setState] = useState<{ open: boolean; n: number; defaults?: LogIssueDefaults }>({ open: false, n: 0 });
+  useEffect(() => {
+    const onOpen = (e: Event) =>
+      setState((s) => ({ open: true, n: s.n + 1, defaults: (e as CustomEvent<LogIssueDefaults | undefined>).detail }));
+    window.addEventListener(EVENT, onOpen);
+    return () => window.removeEventListener(EVENT, onOpen);
+  }, []);
+  return (
+    <LogIssueModal
+      key={state.n}
+      open={state.open}
+      onClose={() => setState((s) => ({ ...s, open: false }))}
+      properties={properties}
+      defaults={state.defaults}
+    />
   );
 }
 
@@ -52,6 +66,7 @@ export function LogIssueModal({
   defaults?: LogIssueDefaults;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [state, action, pending] = useActionState<ActionResult, FormData>(createTask, null);
   const [propertyId, setPropertyId] = useState(defaults?.propertyId ?? "");
   const [room, setRoom] = useState(defaults?.room ?? "");
@@ -62,9 +77,11 @@ export function LogIssueModal({
   const item = property?.equipment.find((e) => e.id === equipmentId);
 
   useEffect(() => {
-    if (state?.ok) {
+    if (state?.ok && state.id) {
       onClose();
-      router.refresh();
+      // Show the new task in the side panel, staying on the property if we're on one.
+      const onProperty = pathname.startsWith("/properties/") && pathname.includes(propertyId);
+      router.push(onProperty ? `${pathname}?task=${state.id}` : `/?task=${state.id}`, { scroll: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
@@ -165,7 +182,6 @@ export function LogIssueModal({
               floorPlanUrl={property.floorPlanUrl}
               pick={pick}
               onPick={(x, y) => setPick({ x, y })}
-              linkDots={false}
             />
             <input type="hidden" name="posX" value={pick?.x ?? ""} />
             <input type="hidden" name="posY" value={pick?.y ?? ""} />

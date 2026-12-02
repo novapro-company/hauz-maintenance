@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getPropertiesPage } from "@/lib/queries";
 import { shortDate } from "@/lib/dates";
-import { Empty, money, PageHeader, StatsBand, StatusTag } from "@/components/ui";
+import { Empty, money, PageHeader, Segmented, StatsBand, StatusTag } from "@/components/ui";
 import { AddPropertyButton } from "@/components/add-property";
 
 export const metadata = { title: "Properties" };
@@ -12,8 +12,8 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
   const rows = filter === "open" ? list.filter((p) => p.open > 0) : list;
 
   return (
-    <>
-      <PageHeader title="Properties" sub="The homes we manage and how they're holding up" actions={<AddPropertyButton />} />
+    <div className="mx-auto max-w-5xl">
+      <PageHeader title="Properties" actions={<AddPropertyButton />} />
       <StatsBand
         stats={[
           { label: "Properties", value: stats.properties },
@@ -23,13 +23,14 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
         ]}
       />
 
-      <div className="mb-3 mt-6 flex gap-2">
-        <Link href="/properties" className={`chip ${filter === "all" ? "chip-active" : ""}`}>
-          All properties
-        </Link>
-        <Link href="/properties?filter=open" className={`chip ${filter === "open" ? "chip-active" : ""}`}>
-          With open tasks
-        </Link>
+      <div className="mb-3 mt-6">
+        <Segmented
+          active={filter}
+          items={[
+            { key: "all", label: "All properties", count: list.length, href: "/properties" },
+            { key: "open", label: "With open tasks", count: list.filter((p) => p.open > 0).length, href: "/properties?filter=open" },
+          ]}
+        />
       </div>
 
       <section className="card overflow-hidden">
@@ -90,6 +91,6 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
           </table>
         )}
       </section>
-    </>
+    </div>
   );
 }

@@ -227,3 +227,47 @@ export async function getPropertyOptions() {
 export type PropertyOption = Awaited<ReturnType<typeof getPropertyOptions>>[number];
 export type ContractorOption = Awaited<ReturnType<typeof getContractorOptions>>[number];
 
+
+/** Everything the app shell needs: sidebar counts, property list, and the quick-search index. */
+export async function getShellData() {
+  const db = await getDb();
+  const [rows, propertyOptions, cons] = await Promise.all([
+    allTasks(),
+    getPropertyOptions(),
+    db.select({ id: contractors.id, business: contractors.business, categories: contractors.categories }).from(contractors).orderBy(asc(contractors.business)),
+  ]);
+  const c = counts(rows);
+  const openByProperty = new Map<string, number>();
+  for (const t of rows) if (t.status === "open") openByProperty.set(t.propertyId, (openByProperty.get(t.propertyId) ?? 0) + 1);
+  const searchTasks = [...sortForTab(rows, "open"), ...sortForTab(rows, "scheduled"), ...sortForTab(rows, "done").slice(0, 60)].map((t) => ({
+    id: t.id,
+    title: t.title,
+    status: t.status,
+    room: t.room,
+    propertyName: t.propertyName,
+  }));
+  return {
+    counts: c,
+    propertyOptions,
+    properties: propertyOptions.map((p) => ({ id: p.id, name: p.name, suburb: p.suburb, open: openByProperty.get(p.id) ?? 0 })),
+    contractors: cons,
+    searchTasks,
+  };
+}
+export type ShellData = Awaited<ReturnType<typeof getShellData>>;
+
+export async function getContractorDetail(id: string) {
+  const db = await getDb();
+  const [c] = await db.select().from(contractors).where(eq(contractors.id, id));
+  if (!c) return null;
+  const [all, mine] = await Promise.all([allTasks(), db.select({ id: tasks.id }).from(tasks).where(eq(tasks.contractorId, id))]);
+  const ids = new Set(mine.map((m) => m.id));
+  const list = all.filter((t) => ids.has(t.id));
+  const year = todayISO().slice(0, 4);
+  return {
+    contractor: c,
+    active: [...sortForTab(list, "scheduled"), ...sortForTab(list, "open")],
+    done: sortForTab(list, "done").slice(0, 8),
+    spendThisYear: list.filter((t) => t.status === "done" && t.completedAt?.startsWith(year) && t.cost).reduce((s, t) => s + Number(t.cost), 0),
+  };
+}

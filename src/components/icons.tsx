@@ -61,3 +61,60 @@ export function FileIcon({ className = "size-4" }: { className?: string }) {
     </svg>
   );
 }
+
+const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, viewBox: "0 0 24 24" };
+
+export function SearchIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m20 20-4.2-4.2" />
+    </svg>
+  );
+}
+export function TasksIcon({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none" />
+      <circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+export function HomeIcon({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" />
+    </svg>
+  );
+}
+export function PeopleIcon({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6" />
+    </svg>
+  );
+}
+export function CloseIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg {...base} strokeWidth={2} className={className}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+export function ChevronLeftIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg {...base} strokeWidth={2} className={className}>
+      <path d="m15 5-7 7 7 7" />
+    </svg>
+  );
+}
+export function ChevronRightIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg {...base} strokeWidth={2} className={className}>
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  );
+}
