@@ -21,16 +21,24 @@ export function LogIssueButton({
   defaults,
   label = "Log issue",
   className = "btn",
-  showIcon = true,
+  icon,
 }: {
   defaults?: LogIssueDefaults;
   label?: string;
   className?: string;
-  showIcon?: boolean;
+  /** Icon-only button (e.g. a compose icon); the label becomes its tooltip. */
+  icon?: React.ReactNode;
 }) {
+  if (icon) {
+    return (
+      <button type="button" className={className} onClick={() => openLogIssue(defaults)} title={label} aria-label={label}>
+        {icon}
+      </button>
+    );
+  }
   return (
     <button type="button" className={className} onClick={() => openLogIssue(defaults)}>
-      {showIcon && <PlusIcon />} {label}
+      <PlusIcon /> {label}
     </button>
   );
 }
@@ -80,6 +88,10 @@ export function LogIssueModal({
     if (state?.ok && state.id) {
       onClose();
       // Show the new task in the side panel, staying on the property if we're on one.
+      if (pathname.startsWith("/v3")) {
+        router.push(`/v3?f=property&pid=${propertyId}&task=${state.id}`, { scroll: false });
+        return;
+      }
       const onProperty = pathname.startsWith("/properties/") && pathname.includes(propertyId);
       router.push(onProperty ? `${pathname}?task=${state.id}` : `/?task=${state.id}`, { scroll: false });
     }

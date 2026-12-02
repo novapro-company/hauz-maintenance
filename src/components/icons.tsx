@@ -118,3 +118,36 @@ export function ChevronRightIcon({ className = "size-4" }: { className?: string 
     </svg>
   );
 }
+
+export function CalendarIcon({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+export function CheckCircleIcon({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m8.3 12.3 2.5 2.5 5-5.2" />
+    </svg>
+  );
+}
+export function InboxIcon({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M4 13.5 6.3 5.6A1.5 1.5 0 0 1 7.7 4.5h8.6a1.5 1.5 0 0 1 1.4 1.1l2.3 7.9V18a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 18z" />
+      <path d="M4 13.5h4.5l1 2h5l1-2H20" />
+    </svg>
+  );
+}
+export function ComposeIcon({ className = "size-[18px]" }: { className?: string }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+      <path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8L12 14.8 8.5 15.5l.7-3.5z" />
+    </svg>
+  );
+}

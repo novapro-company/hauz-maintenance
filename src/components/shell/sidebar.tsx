@@ -95,6 +95,9 @@ export function Sidebar({ data, userName, canSignOut }: { data: ShellData; userN
         </ul>
       </div>
 
+      <Link href="/v3" className="mx-3 mb-2 rounded-lg px-2.5 py-1.5 text-xs text-muted hover:bg-white/60 hover:text-ink">
+        Try V3 (Mail-style layout) →
+      </Link>
       <div className="flex items-center gap-2 border-t border-line px-5 py-3 text-sm" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)" }}>
         <span className="grid size-7 place-items-center rounded-full bg-ink text-xs font-medium text-cream">
           {userName.slice(0, 1).toUpperCase()}

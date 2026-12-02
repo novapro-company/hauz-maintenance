@@ -21,6 +21,7 @@ export type TaskRow = {
   posX: number;
   posY: number;
   loggedBy: string;
+  details: string | null;
 };
 
 async function allTasks(propertyId?: string): Promise<TaskRow[]> {
@@ -43,6 +44,7 @@ async function allTasks(propertyId?: string): Promise<TaskRow[]> {
       posX: tasks.posX,
       posY: tasks.posY,
       loggedBy: tasks.loggedBy,
+      details: tasks.details,
     })
     .from(tasks)
     .innerJoin(properties, eq(tasks.propertyId, properties.id))

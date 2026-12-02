@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ShellData } from "@/lib/queries";
 import { openLogIssue } from "../log-issue";
@@ -21,6 +21,7 @@ function isTyping(el: EventTarget | null) {
 /** ⌘K quick search over tasks, properties and contractors, plus global shortcuts (N = log issue). */
 export function CommandPalette({ data }: { data: ShellData }) {
   const router = useRouter();
+  const v3 = usePathname().startsWith("/v3");
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
@@ -75,21 +76,21 @@ export function CommandPalette({ data }: { data: ShellData }) {
           label: t.title,
           sub: `${t.propertyName} · ${t.room}`,
           icon: <span className={`m-1 size-2.5 rounded-full ${DOT[t.status]}`} />,
-          run: go(`/?tab=${t.status}&task=${t.id}`),
+          run: go(v3 ? `/v3?f=${t.status}&task=${t.id}` : `/?tab=${t.status}&task=${t.id}`),
         }),
       );
     data.properties
       .filter((p) => match(p.name, p.suburb))
       .slice(0, needle ? 6 : 4)
-      .forEach((p) => out.push({ key: "p-" + p.id, group: "Properties", label: p.name, sub: p.suburb, icon: <HomeIcon className="size-4" />, run: go(`/properties/${p.id}`) }));
+      .forEach((p) => out.push({ key: "p-" + p.id, group: "Properties", label: p.name, sub: p.suburb, icon: <HomeIcon className="size-4" />, run: go(v3 ? `/v3?f=property&pid=${p.id}` : `/properties/${p.id}`) }));
     data.contractors
       .filter((c) => match(c.business, ...c.categories))
       .slice(0, needle ? 6 : 3)
       .forEach((c) =>
-        out.push({ key: "c-" + c.id, group: "Contractors", label: c.business, sub: c.categories.join(", "), icon: <PeopleIcon className="size-4" />, run: go(`/contractors?c=${c.id}`) }),
+        out.push({ key: "c-" + c.id, group: "Contractors", label: c.business, sub: c.categories.join(", "), icon: <PeopleIcon className="size-4" />, run: go(v3 ? `/v3?f=contractors&c=${c.id}` : `/contractors?c=${c.id}`) }),
       );
     return out;
-  }, [q, data, router]);
+  }, [q, data, router, v3]);
 
   useEffect(() => {
     listRef.current?.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({ block: "nearest" });
