@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getContractorDetail, getPropertiesPage, getPropertyDetail, getTasksPage } from "@/lib/queries";
+import { getContractorDetail, getPropertiesPage, getPropertyDetail } from "@/lib/queries";
 import { addDays, monthLabel, shortDate, todayISO } from "@/lib/dates";
 import { equipmentLabel } from "@/lib/constants";
 import { EquipmentActions, PropertyPlanCard } from "../property-plan";
@@ -155,19 +155,11 @@ export async function Overview({ folder }: { folder: string }) {
   if (props) {
     const { stats: s } = await getPropertiesPage();
     stats.push(["Properties", s.properties], ["Open tasks", s.open], ["Scheduled tasks", s.scheduled], ["Spend this year", money(s.spend)]);
-  } else {
-    const d = await getTasksPage("open");
-    stats.push(
-      ["Open", d.counts.open],
-      ["Scheduled", d.counts.scheduled],
-      ["Done this month", d.doneThisMonth],
-      ["Avg. time to fix", d.avgDaysToFix == null ? "—" : d.avgDaysToFix.toFixed(1), d.avgDaysToFix == null ? undefined : "days"],
-    );
   }
   const what = folder === "contractors" ? "a contractor" : props ? "a property" : "a task";
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 p-8">
-      {folder !== "contractors" && (
+      {props && (
         <div className="grid w-full max-w-2xl grid-cols-2 gap-px overflow-hidden rounded-[16px] bg-[#2f3d30] sm:grid-cols-4">
           {stats.map(([label, value, suffix]) => (
             <div key={label} className="bg-ink px-4 py-3">
