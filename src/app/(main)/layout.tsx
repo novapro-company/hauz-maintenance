@@ -4,7 +4,6 @@ import { LogIssueHost } from "@/components/log-issue";
 import { CommandPalette } from "@/components/shell/command-palette";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "V3" };
 
 // V3: a Mail-style three-column layout (folders · list · detail), kept beside V2 for comparison.
 export default async function V3Layout({ children }: { children: React.ReactNode }) {
