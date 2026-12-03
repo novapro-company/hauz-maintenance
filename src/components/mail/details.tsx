@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getContractorDetail, getPropertiesPage, getPropertyDetail } from "@/lib/queries";
+import { getContractorDetail, getPropertyDetail } from "@/lib/queries";
 import { addDays, monthLabel, shortDate, todayISO } from "@/lib/dates";
 import { equipmentLabel } from "@/lib/constants";
 import { EquipmentActions, PropertyPlanCard } from "../property-plan";
@@ -149,29 +149,11 @@ export async function PropertyOverview({ id, backHref, backLabel }: { id: string
 }
 
 /** Shown in the right pane when nothing is selected: the folder's numbers, like the brief's stats bands. */
-export async function Overview({ folder }: { folder: string }) {
+export function Overview({ folder }: { folder: string }) {
   const props = folder === "properties" || folder === "property";
-  const stats: [string, string | number, string?][] = [];
-  if (props) {
-    const { stats: s } = await getPropertiesPage();
-    stats.push(["Properties", s.properties], ["Open tasks", s.open], ["Scheduled tasks", s.scheduled], ["Spend this year", money(s.spend)]);
-  }
   const what = folder === "contractors" ? "a contractor" : props ? "a property" : "a task";
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 p-8">
-      {props && (
-        <div className="grid w-full max-w-2xl grid-cols-2 gap-px overflow-hidden rounded-[16px] bg-[#2f3d30] sm:grid-cols-4">
-          {stats.map(([label, value, suffix]) => (
-            <div key={label} className="bg-ink px-4 py-3">
-              <div className="text-[10px] font-medium uppercase leading-tight tracking-[0.12em] text-sky">{label}</div>
-              <div className="mt-0.5 flex items-baseline gap-1 text-cream">
-                <span className="text-[22px] font-semibold tabular-nums">{value}</span>
-                {suffix && <span className="text-xs text-cream/70">{suffix}</span>}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
       <div className="text-center">
         <ComposeIcon className="mx-auto size-8 text-muted/40" />
         <p className="mt-3 text-sm text-muted">Select {what} to see it here.</p>
