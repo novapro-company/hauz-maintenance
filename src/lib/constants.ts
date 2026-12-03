@@ -46,3 +46,6 @@ export function guessCategory(text: string): string | null {
   for (const [re, cat] of KEYWORDS) if (re.test(text)) return cat;
   return null;
 }
+
+/** Cookie that remembers whether the folder column shows names ("expanded") or icons only ("collapsed"). */
+export const NAV_COOKIE = "hauz_nav";

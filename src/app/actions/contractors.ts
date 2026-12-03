@@ -23,6 +23,6 @@ export async function createContractor(_prev: ActionResult, form: FormData): Pro
       notes: str(form.get("notes")) || null,
     })
     .returning({ id: contractors.id });
-  revalidatePath("/contractors");
+  revalidatePath("/", "layout");
   return { ok: true, id: row.id };
 }

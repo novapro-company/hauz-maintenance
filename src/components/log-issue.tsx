@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createTask, type ActionResult } from "@/app/actions/tasks";
 import type { PropertyOption } from "@/lib/queries";
 import { OUTSIDE, WHOLE_PROPERTY } from "@/lib/floorplan";
@@ -74,7 +74,6 @@ export function LogIssueModal({
   defaults?: LogIssueDefaults;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [state, action, pending] = useActionState<ActionResult, FormData>(createTask, null);
   const [propertyId, setPropertyId] = useState(defaults?.propertyId ?? "");
   const [room, setRoom] = useState(defaults?.room ?? "");
@@ -88,12 +87,8 @@ export function LogIssueModal({
     if (state?.ok && state.id) {
       onClose();
       // Show the new task in the side panel, staying on the property if we're on one.
-      if (pathname.startsWith("/v3")) {
-        router.push(`/v3?f=property&pid=${propertyId}&task=${state.id}`, { scroll: false });
-        return;
-      }
-      const onProperty = pathname.startsWith("/properties/") && pathname.includes(propertyId);
-      router.push(onProperty ? `${pathname}?task=${state.id}` : `/?task=${state.id}`, { scroll: false });
+      // Open the new task in the detail pane, inside its property's folder.
+      router.push(`/?f=property&pid=${propertyId}&task=${state.id}`, { scroll: false });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { getContractorOptions, getTaskDetail } from "@/lib/queries";
+import { getContractorOptions, getPropertyDetail, getTaskDetail } from "@/lib/queries";
+import { addDays, todayISO } from "@/lib/dates";
 import { dateTime, longDate } from "@/lib/dates";
-import { FloorPlan } from "../floor-plan";
+import { PropertyPlanCard } from "../property-plan";
 import { EquipmentIcon, MailIcon, PhoneIcon } from "../icons";
 import { StatusTag } from "../ui";
 import {
@@ -28,8 +29,9 @@ function Fact({ label, hint, children }: { label: string; hint?: string; childre
 }
 
 /** The "open email": full task detail in the right-hand pane. */
-export async function TaskDetailV3({ id, backHref, backLabel }: { id: string; backHref: string; backLabel: string }) {
+export async function TaskDetail({ id, backHref, backLabel, planBase }: { id: string; backHref: string; backLabel: string; planBase: string }) {
   const [data, contractorOptions] = await Promise.all([getTaskDetail(id), getContractorOptions()]);
+  const propertyData = data ? await getPropertyDetail(data.task.propertyId) : null;
   if (!data) return <div className="grid flex-1 place-items-center text-sm text-muted">This task no longer exists.</div>;
   const { task, property, contractor, equipment, files, notes } = data;
 
@@ -58,7 +60,7 @@ export async function TaskDetailV3({ id, backHref, backLabel }: { id: string; ba
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-sm font-medium text-cream">{initials(property.name)}</span>
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
-                <Link href={`/v3?f=property&pid=${property.id}`} scroll={false} className="truncate font-semibold hover:text-brand">
+                <Link href={`/?f=property&pid=${property.id}`} scroll={false} className="truncate font-semibold hover:text-brand">
                   {property.name}
                 </Link>
                 <span className="ml-auto shrink-0 text-xs text-muted">{dateTime(task.loggedAt)}</span>
@@ -81,6 +83,31 @@ export async function TaskDetailV3({ id, backHref, backLabel }: { id: string; ba
             <StatusSwitch taskId={task.id} status={task.status} />
           </div>
 
+          <section className="mt-6">
+            <h2 className="mb-2 text-[13px] font-medium text-muted">Where at {property.name}</h2>
+            <PropertyPlanCard
+              property={{ id: property.id, rooms: property.rooms, floorPlanUrl: property.floorPlanUrl }}
+              dots={(propertyData?.rows ?? [{ ...task, propertyName: property.name, contractorName: null, cost: null }]).map((t) => ({
+                id: t.id,
+                status: t.status,
+                title: t.title,
+                room: t.room,
+                x: t.posX,
+                y: t.posY,
+              }))}
+              items={(propertyData?.equipment ?? []).map((e) => ({
+                id: e.id,
+                type: e.type,
+                name: e.name,
+                x: e.posX,
+                y: e.posY,
+                flag: !e.nextServiceOn ? null : e.nextServiceOn < todayISO() ? "overdue" : e.nextServiceOn <= addDays(todayISO(), 30) ? "soon" : null,
+              }))}
+              selectedId={task.id}
+              baseHref={planBase.includes("f=property") ? planBase : `/?f=property&pid=${property.id}`}
+            />
+          </section>
+
           <div className="mt-5 divide-y divide-line rounded-[16px] border border-line">
             <Fact label="Contractor">
               <ContractorField taskId={task.id} category={task.category} contractor={contractor} options={contractorOptions} />
@@ -101,25 +128,13 @@ export async function TaskDetailV3({ id, backHref, backLabel }: { id: string; ba
             </Fact>
             {equipment && (
               <Fact label="Equipment">
-                <Link href={`/v3?f=property&pid=${property.id}&item=${equipment.id}`} scroll={false} className="inline-flex items-center gap-1.5 text-sm text-brand hover:underline">
+                <Link href={`/?f=property&pid=${property.id}&item=${equipment.id}`} scroll={false} className="inline-flex items-center gap-1.5 text-sm text-brand hover:underline">
                   <EquipmentIcon type={equipment.type} className="size-4" />
                   {equipment.name}
                 </Link>
               </Fact>
             )}
           </div>
-
-          <section className="mt-6">
-            <h2 className="mb-2 text-[13px] font-medium text-muted">Where</h2>
-            <div className="max-w-xl">
-              <FloorPlan
-                rooms={property.rooms}
-                floorPlanUrl={property.floorPlanUrl}
-                dots={[{ id: task.id, status: task.status, title: task.title, room: task.room, x: task.posX, y: task.posY }]}
-                selectedId={task.id}
-              />
-            </div>
-          </section>
 
           <section className="mt-6">
             <h2 className="mb-2 text-[13px] font-medium text-muted">Photos and documents</h2>

@@ -257,7 +257,7 @@ function ContractorPicker({
         </ul>
       )}
       <div className="mt-4 flex items-center justify-between text-sm">
-        <Link href="/contractors" className="link">
+        <Link href="/?f=contractors" className="link">
           Manage contractors
         </Link>
         {currentId && (

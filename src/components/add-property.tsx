@@ -14,19 +14,26 @@ function roomsFor(beds: number) {
   return ["Living", "Kitchen", ...bedrooms, "Bathroom", "Laundry"];
 }
 
-export function AddPropertyButton() {
+export function AddPropertyButton({ className = "btn", icon }: { className?: string; icon?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [n, setN] = useState(0);
   return (
     <>
       <button
-        className="btn"
+        type="button"
+        className={className}
+        title="Add property"
+        aria-label="Add property"
         onClick={() => {
           setN((x) => x + 1);
           setOpen(true);
         }}
       >
-        <PlusIcon /> Add property
+        {icon ?? (
+          <>
+            <PlusIcon /> Add property
+          </>
+        )}
       </button>
       <AddPropertyModal key={n} open={open} onClose={() => setOpen(false)} />
     </>
@@ -44,7 +51,7 @@ function AddPropertyModal({ open, onClose }: { open: boolean; onClose: () => voi
   useEffect(() => {
     if (state?.ok && state.id) {
       onClose();
-      router.push(`/properties/${state.id}`);
+      router.push(`/?f=property&pid=${state.id}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);

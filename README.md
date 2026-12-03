@@ -20,20 +20,19 @@ There is no login in this mode; you're "Dev user". Delete `./.data` to start ove
 
 ## How it works
 
-The app keeps you in one place. Selecting a task, a piece of equipment or a contractor opens it
-in a **side panel** next to the list or floor plan (a sheet on phones) instead of a new page. The
-panel's state is in the URL (`?task=…`, `?item=…`, `?c=…`), so Back closes it and links can be shared.
+The app is laid out like Apple Mail, so you never leave the screen you're on:
 
-| Page | What's there |
+| Column | What's there |
 | --- | --- |
-| **Sidebar** (bottom tabs on phones) | Log issue, Search, Tasks / Properties / Contractors, and every property with its open count |
-| **Tasks** (`/`) | Stats band, Open / Scheduled / Done, task list. A task opens in the panel: status, contractor (Call / Email / Change), scheduled for, completed, cost, trade, photos and PDFs, notes |
-| **Properties** | Stats band (incl. spend this year), All / With open tasks, property list, **Add property** |
-| **Property** | Floor plan with task dots and equipment icons. Clicking one opens it in the panel beside the plan. Hovering a task in the list highlights its dot. Issues by room and 12-month chart below |
-| **Contractors** | Category chips, contractor list. A contractor opens in the panel with their active and recent jobs |
+| **Folders** (left) | Open, Scheduled, Done, All properties, each property with its open count, and Contractors. The sidebar button collapses it to icons (remembered per browser); it collapses on its own below 1280px wide |
+| **List** (middle) | The folder's tasks like email previews, grouped by date (Today, Yesterday, Previous 7 days… or Overdue, Tomorrow, Next 7 days for Scheduled). A property folder lists its Open, Scheduled and Done tasks plus "Floor plan and equipment" |
+| **Detail** (right) | The full task: status, where it is on the floor plan (other dots open those tasks here), contractor with Call / Email, dates, cost, trade, photos and PDFs, notes. For a property, the large floor plan with stats, equipment and charts. Also equipment and contractor details |
 
-Shortcuts: **N** logs an issue, **⌘K / Ctrl+K** searches tasks, properties and contractors,
-**Esc** closes the panel.
+Everything is in the URL (`/?f=open&task=…`, `/?f=property&pid=…`, `/?f=contractors&c=…`), so Back
+works and links can be shared. On a phone the columns stack: Folders, then List, then Detail, and
+you can swipe a task left to mark it Scheduled or Done.
+
+Shortcuts: **N** logs an issue, **⌘K / Ctrl+K** searches tasks, properties and contractors.
 
 ## Rules
 

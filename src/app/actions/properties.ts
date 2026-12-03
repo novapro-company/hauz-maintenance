@@ -36,7 +36,7 @@ export async function createProperty(_prev: ActionResult, form: FormData): Promi
     const url = await saveUpload(plan, `properties/${row.id}`);
     await db.update(properties).set({ floorPlanUrl: url }).where(eq(properties.id, row.id));
   }
-  revalidatePath("/properties");
+  revalidatePath("/", "layout");
   return { ok: true, id: row.id };
 }
 
@@ -47,7 +47,7 @@ export async function updateFloorPlan(propertyId: string, _prev: ActionResult, f
   const db = await getDb();
   const url = await saveUpload(plan, `properties/${propertyId}`);
   await db.update(properties).set({ floorPlanUrl: url }).where(eq(properties.id, propertyId));
-  revalidatePath(`/properties/${propertyId}`);
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -74,7 +74,7 @@ export async function createEquipment(propertyId: string, _prev: ActionResult, f
     posY: Math.min(100, Math.max(0, Number(form.get("posY")) || 50)),
     notes: str(form.get("notes")) || null,
   });
-  revalidatePath(`/properties/${propertyId}`);
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -98,7 +98,6 @@ export async function scheduleService(equipmentId: string): Promise<ActionResult
       posY: item.posY,
     })
     .returning({ id: tasks.id });
-  revalidatePath("/");
-  revalidatePath(`/properties/${item.propertyId}`);
+  revalidatePath("/", "layout");
   return { ok: true, id: row.id };
 }

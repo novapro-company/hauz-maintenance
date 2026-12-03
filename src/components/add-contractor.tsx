@@ -7,7 +7,7 @@ import { CATEGORIES } from "@/lib/constants";
 import { FormError, Modal } from "./modal";
 import { PlusIcon } from "./icons";
 
-export function AddContractorButton({ className = "btn", label = "Add contractor" }: { className?: string; label?: string }) {
+export function AddContractorButton({ className = "btn", label = "Add contractor", icon }: { className?: string; label?: string; icon?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [n, setN] = useState(0);
   return (
@@ -15,12 +15,18 @@ export function AddContractorButton({ className = "btn", label = "Add contractor
       <button
         type="button"
         className={className}
+        title={label}
+        aria-label={label}
         onClick={() => {
           setN((x) => x + 1);
           setOpen(true);
         }}
       >
-        <PlusIcon /> {label}
+        {icon ?? (
+          <>
+            <PlusIcon /> {label}
+          </>
+        )}
       </button>
       <AddContractorModal key={n} open={open} onClose={() => setOpen(false)} />
     </>

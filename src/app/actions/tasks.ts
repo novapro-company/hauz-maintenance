@@ -14,12 +14,10 @@ export type ActionResult = { ok?: boolean; error?: string; id?: string } | null;
 
 const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v.trim() : "");
 
-function refresh(taskId?: string, propertyId?: string) {
-  revalidatePath("/");
-  revalidatePath("/properties");
-  revalidatePath("/contractors");
-  if (taskId) revalidatePath(`/tasks/${taskId}`);
-  if (propertyId) revalidatePath(`/properties/${propertyId}`);
+// The whole app is one page, so every change refreshes it.
+function refresh(..._ids: (string | undefined)[]) {
+  void _ids;
+  revalidatePath("/", "layout");
 }
 
 export async function createTask(_prev: ActionResult, form: FormData): Promise<ActionResult> {
